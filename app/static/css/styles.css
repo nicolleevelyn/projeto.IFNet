@@ -48,3 +48,22 @@ body.tela-login {
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
+
+
+#questoes label {
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#questoes label:hover {
+    background: #f0f6ff;
+}
+
+#resultado {
+    padding: 15px;
+    border-radius: 8px;
+    background: #f8f9fa;
+}

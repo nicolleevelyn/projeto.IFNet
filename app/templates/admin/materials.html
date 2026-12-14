@@ -50,6 +50,20 @@
                             Editar
                         </a>
 
+
+                        {% if material.material_type == 'exercise' %}
+
+                        <a class="btn btn-sm btn-outline-success"
+                        href="{{ url_for('main.admin_questions',
+                                            material_id=material.id) }}">
+
+                            Questões
+
+                        </a>
+
+                        {% endif %}
+
+
                         <form
                             class="d-inline"
                             method="post"

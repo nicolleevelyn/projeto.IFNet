@@ -36,6 +36,38 @@ class Material(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 
+class QuizQuestion(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    material_id = db.Column(
+        db.Integer,
+        db.ForeignKey("material.id"),
+        nullable=False
+    )
+
+    question = db.Column(db.Text, nullable=False)
+
+    option_a = db.Column(db.String(300), nullable=False)
+    option_b = db.Column(db.String(300), nullable=False)
+    option_c = db.Column(db.String(300), nullable=False)
+    option_d = db.Column(db.String(300), nullable=False)
+
+    correct_option = db.Column(
+        db.String(1),
+        nullable=False
+    )
+
+    explanation = db.Column(db.Text, nullable=False)
+
+    order_index = db.Column(
+        db.Integer,
+        default=1,
+        nullable=False
+    )
+
+
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+

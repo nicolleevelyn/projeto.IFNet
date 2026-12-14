@@ -61,3 +61,56 @@ class MaterialForm(FlaskForm):
     )
 
     submit = SubmitField("Salvar material")
+
+
+class QuestionForm(FlaskForm):
+
+    question = TextAreaField(
+        "Enunciado",
+        validators=[DataRequired()]
+    )
+
+    option_a = StringField(
+        "Alternativa A",
+        validators=[DataRequired()]
+    )
+
+    option_b = StringField(
+        "Alternativa B",
+        validators=[DataRequired()]
+    )
+
+    option_c = StringField(
+        "Alternativa C",
+        validators=[DataRequired()]
+    )
+
+    option_d = StringField(
+        "Alternativa D",
+        validators=[DataRequired()]
+    )
+
+    correct_option = SelectField(
+        "Resposta correta",
+        choices=[
+            ("A", "Alternativa A"),
+            ("B", "Alternativa B"),
+            ("C", "Alternativa C"),
+            ("D", "Alternativa D")
+        ],
+        validators=[DataRequired()]
+    )
+
+    explanation = TextAreaField(
+        "Explicação",
+        validators=[DataRequired()]
+    )
+
+    order_index = IntegerField(
+        "Ordem",
+        validators=[DataRequired(), NumberRange(min=1)],
+        default=1
+    )
+
+    submit = SubmitField("Salvar questão")
+

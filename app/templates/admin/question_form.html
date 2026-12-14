@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="h3">{{ page_title }}</h1>
+
+<p>Exercício: {{ material.title }}</p>
+
+<form method="post">
+
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+        {{ form.question.label }}
+        {{ form.question(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.option_a.label }}
+        {{ form.option_a(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.option_b.label }}
+        {{ form.option_b(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.option_c.label }}
+        {{ form.option_c(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.option_d.label }}
+        {{ form.option_d(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.correct_option.label }}
+        {{ form.correct_option(class="form-select") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.explanation.label }}
+        {{ form.explanation(class="form-control") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.order_index.label }}
+        {{ form.order_index(class="form-control") }}
+    </div>
+
+    <button class="btn btn-primary">
+        Salvar questão
+    </button>
+
+</form>
+
+{% endblock %}

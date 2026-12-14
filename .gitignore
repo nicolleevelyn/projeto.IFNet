@@ -1,0 +1,21 @@
+# .gitignore
+
+# Ambiente virtual
+venv/
+.venv/
+
+# Arquivos Python
+__pycache__/
+*.py[cod]
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Banco de dados local
+instance/
+
+# Configurações do editor
+.vscode/
+

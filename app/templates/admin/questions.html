@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="h3">
+    Questões: {{ material.title }}
+</h1>
+
+<a class="btn btn-primary mb-3"
+   href="{{ url_for('main.new_question',
+                    material_id=material.id) }}">
+    Nova questão
+</a>
+
+{% for question in questions %}
+
+<div class="card mb-3">
+    <div class="card-body">
+
+        <h5>
+            {{ question.order_index }}.
+            {{ question.question }}
+        </h5>
+
+        <p>
+            A) {{ question.option_a }}<br>
+            B) {{ question.option_b }}<br>
+            C) {{ question.option_c }}<br>
+            D) {{ question.option_d }}
+        </p>
+
+        <p>
+            <strong>Gabarito:</strong>
+            {{ question.correct_option }}
+        </p>
+
+
+        <div class="d-flex gap-2">
+
+            <a class="btn btn-sm btn-primary"
+            href="{{ url_for('main.edit_question', question_id=question.id) }}">
+                Editar
+            </a>
+
+            <form method="POST"
+                action="{{ url_for('main.delete_question', question_id=question.id) }}"
+                onsubmit="return confirm('Deseja excluir esta questão?')">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button class="btn btn-sm btn-danger">
+                    Excluir
+                </button>
+            </form>
+
+        </div>
+
+
+        <p>
+            <strong>Explicação:</strong>
+            {{ question.explanation }}
+        </p>
+
+    </div>
+</div>
+
+{% else %}
+
+<p>Nenhuma questão cadastrada ainda.</p>
+
+{% endfor %}
+
+<a href="{{ url_for('main.admin_materials') }}">
+    Voltar aos materiais
+</a>
+
+{% endblock %}

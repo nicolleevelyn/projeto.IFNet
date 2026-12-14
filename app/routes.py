@@ -3,8 +3,8 @@ import re
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, login_user, logout_user, current_user
 from app.extensions import db
-from app.forms import LoginForm, RegisterForm, MaterialForm
-from app.models import User, Material
+from app.forms import LoginForm, RegisterForm, MaterialForm, QuestionForm
+from app.models import User, Material, QuizQuestion
 
 main = Blueprint("main", __name__)
 
@@ -157,20 +157,53 @@ def exercicios():
     )
 
 
-
-
-@main.route("/estudar/<int:material_id>")
+@main.route("/estudar/<int:material_id>", methods=["GET", "POST"])
 @login_required
 def estudar(material_id):
     material = db.get_or_404(Material, material_id)
 
+    questions = (
+        QuizQuestion.query
+        .filter_by(material_id=material.id)
+        .order_by(QuizQuestion.order_index, QuizQuestion.id)
+        .all()
+    )
+
     youtube_embed_url = get_youtube_embed_url(material.video_url)
+
+    submitted = False
+    answers = {}
+    correct_count = 0
+    wrong_count = 0
+    percentage = 0
+
+    if request.method == "POST":
+        submitted = True
+
+        for question in questions:
+            answer = request.form.get(f"questao{question.id}")
+            answers[question.id] = answer
+
+            if answer == question.correct_option:
+                correct_count += 1
+            else:
+                wrong_count += 1
+
+        if questions:
+            percentage = round((correct_count / len(questions)) * 100)
 
     return render_template(
         "estudar.html",
         material=material,
-        youtube_embed_url=youtube_embed_url
+        questions=questions,
+        youtube_embed_url=youtube_embed_url,
+        submitted=submitted,
+        answers=answers,
+        correct_count=correct_count,
+        wrong_count=wrong_count,
+        percentage=percentage
     )
+
 
 @main.route("/admin/materiais")
 @login_required
@@ -275,6 +308,111 @@ def change_role(user_id):
         db.session.commit()
         flash("Perfil atualizado.", "success")
     return redirect(url_for("main.admin_users"))
+
+
+@main.route("/admin/materiais/<int:material_id>/questoes")
+@login_required
+def admin_questions(material_id):
+
+    admin_required()
+
+    material = db.get_or_404(Material, material_id)
+
+    questions = (
+        QuizQuestion.query
+        .filter_by(material_id=material.id)
+        .order_by(QuizQuestion.order_index)
+        .all()
+    )
+
+    return render_template(
+        "admin/questions.html",
+        material=material,
+        questions=questions
+    )
+
+
+
+@main.route(
+    "/admin/materiais/<int:material_id>/questoes/nova",
+    methods=["GET", "POST"]
+)
+@login_required
+def new_question(material_id):
+    admin_required()
+
+    material = db.get_or_404(Material, material_id)
+    form = QuestionForm()
+
+    if form.validate_on_submit():
+        question = QuizQuestion(
+            material_id=material.id,
+            question=form.question.data,
+            option_a=form.option_a.data,
+            option_b=form.option_b.data,
+            option_c=form.option_c.data,
+            option_d=form.option_d.data,
+            correct_option=form.correct_option.data,
+            explanation=form.explanation.data,
+            order_index=form.order_index.data
+        )
+
+        db.session.add(question)
+        db.session.commit()
+
+        flash("Questão cadastrada!", "success")
+
+        return redirect(
+            url_for(
+                "main.admin_questions",
+                material_id=material.id
+            )
+        )
+
+    return render_template(
+        "admin/question_form.html",
+        form=form,
+        material=material,
+        page_title="Nova questão"
+    )
+
+
+@main.route("/admin/questoes/<int:question_id>/editar", methods=["GET", "POST"])
+@login_required
+def edit_question(question_id):
+    admin_required()
+    question = db.get_or_404(QuizQuestion, question_id)
+    form = QuestionForm(obj=question)
+
+    if form.validate_on_submit():
+        question.question = form.question.data
+        question.option_a = form.option_a.data
+        question.option_b = form.option_b.data
+        question.option_c = form.option_c.data
+        question.option_d = form.option_d.data
+        question.correct_option = form.correct_option.data
+        question.explanation = form.explanation.data
+        question.order_index = form.order_index.data
+        db.session.commit()
+        flash("Questão atualizada!", "success")
+        return redirect(url_for("main.admin_questions", material_id=question.material_id))
+
+    return render_template("admin/question_form.html", form=form,
+                           material=db.get_or_404(Material, question.material_id),
+                           page_title="Editar questão")
+
+
+@main.route("/admin/questoes/<int:question_id>/excluir", methods=["POST"])
+@login_required
+def delete_question(question_id):
+    admin_required()
+    question = db.get_or_404(QuizQuestion, question_id)
+    material_id = question.material_id
+    db.session.delete(question)
+    db.session.commit()
+    flash("Questão excluída!", "success")
+    return redirect(url_for("main.admin_questions", material_id=material_id))
+
 
 
 @main.errorhandler(403)
